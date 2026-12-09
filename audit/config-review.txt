@@ -1,0 +1,11 @@
+.env:1:NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+.env:5:CLIENT_URL=http://localhost:3000
+.env:13:JWT_SECRET=replace-with-at-least-32-random-characters
+README.md:20:4. Open `http://localhost:3000`. API health: `http://localhost:4000/health`.
+apps/api/src/config/env.ts:3:const schema = z.object({ API_PORT:z.coerce.number().default(4000), CLIENT_URL:z.string().default("http://localhost:3000"), SUPABASE_URL:z.string().url(), SUPABASE_SERVICE_ROLE_KEY:z.string().min(1) });
+apps/web/next.config.ts:7:    const api = process.env.API_INTERNAL_URL ?? "http://localhost:4000";
+docker-compose.yml:8:      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+docker-compose.yml:17:      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+env.example:1:NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+env.example:3:CLIENT_URL=http://localhost:3000
+env.example:7:JWT_SECRET=replace-with-at-least-32-random-characters

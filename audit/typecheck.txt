@@ -1,0 +1,16 @@
+
+> rentpilot@1.0.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @rentpilot/api@1.0.0 typecheck
+> tsc --noEmit
+
+
+> @rentpilot/web@1.0.0 typecheck
+> tsc --noEmit
+
+
+> @rentpilot/shared@1.0.0 typecheck
+> tsc --noEmit
+

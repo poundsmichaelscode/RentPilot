@@ -4,6 +4,10 @@ import { z } from "zod";
 import { supabase } from "../config/supabase.js";
 import { requireRole } from "../middleware/require-role.js";
 
+import {
+  notifyRentPaymentTenant,
+} from "../services/payment-notification.service.js";
+
 const router = Router();
 
 const paymentMethodSchema =
@@ -201,6 +205,54 @@ router.post(
         }
 
         return next(error);
+      }
+
+      if (
+        data?.paymentId &&
+        data?.receiptId &&
+        data?.receiptNumber
+      ) {
+        try {
+          await notifyRentPaymentTenant({
+            organisationId:
+              req.membership!
+                .organisationId,
+
+            actorUserId:
+              req.user!.id,
+
+            paymentId:
+              data.paymentId,
+
+            receiptId:
+              data.receiptId,
+
+            receiptNumber:
+              data.receiptNumber,
+          });
+        } catch (notificationError) {
+          /*
+           * The payment and receipt are already
+           * committed atomically at this point.
+           *
+           * Notification failure must never turn
+           * a successful financial transaction
+           * into an HTTP 500 response.
+           */
+          console.error(
+            "Payment notification automation failed.",
+            {
+              paymentId:
+                data.paymentId,
+
+              receiptId:
+                data.receiptId,
+
+              error:
+                notificationError,
+            },
+          );
+        }
       }
 
       return res

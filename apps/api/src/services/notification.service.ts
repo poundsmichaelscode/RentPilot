@@ -30,6 +30,8 @@ export type CreateNotificationInput = {
     string,
     unknown
   >;
+
+  dedupeKey?: string | null;
 };
 
 export async function createNotification(
@@ -71,9 +73,39 @@ export async function createNotification(
       metadata:
         input.metadata ??
         {},
+
+      dedupe_key:
+        input.dedupeKey ??
+        null,
     })
     .select()
     .single();
+
+  if (
+    error &&
+    error.code === "23505" &&
+    input.dedupeKey
+  ) {
+    const {
+      data: existing,
+      error: existingError,
+    } = await supabase
+      .from("notifications")
+      .select()
+      .eq(
+        "dedupe_key",
+        input.dedupeKey,
+      )
+      .maybeSingle();
+
+    if (existingError) {
+      throw existingError;
+    }
+
+    if (existing) {
+      return existing;
+    }
+  }
 
   if (error) {
     throw error;

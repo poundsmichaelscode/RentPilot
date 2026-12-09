@@ -16,6 +16,10 @@ import {
 } from "../services/email.service.js";
 
 import {
+  renderNotificationEmail,
+} from "../services/email-template.service.js";
+
+import {
   NOTIFICATION_QUEUE,
   type NotificationJob,
 } from "../queues/notification.queue.js";
@@ -57,6 +61,68 @@ async function processNotification(
     };
   }
 
+  const attemptCount =
+    Number(
+      delivery.attempt_count ??
+        0,
+    );
+
+  const maxAttempts =
+    Number(
+      delivery.max_attempts ??
+        5,
+    );
+
+  if (
+    attemptCount >=
+    maxAttempts
+  ) {
+    if (
+      delivery.status !==
+      "FAILED"
+    ) {
+      const {
+        error:
+          exhaustedError,
+      } = await supabase
+        .from(
+          "notification_deliveries",
+        )
+        .update({
+          status:
+            "FAILED",
+
+          failed_at:
+            new Date()
+              .toISOString(),
+
+          automatic_retry_suppressed_at:
+            new Date()
+              .toISOString(),
+
+          last_error:
+            delivery.last_error ??
+            "Maximum delivery attempts reached.",
+        })
+        .eq(
+          "id",
+          delivery.id,
+        );
+
+      if (
+        exhaustedError
+      ) {
+        throw exhaustedError;
+      }
+    }
+
+    return {
+      skipped: true,
+      reason:
+        "MAX_ATTEMPTS",
+    };
+  }
+
   const {
     data: notification,
     error: notificationError,
@@ -81,11 +147,8 @@ async function processNotification(
     throw notificationError;
   }
 
-  const attemptCount =
-    Number(
-      delivery.attempt_count ??
-        0,
-    ) + 1;
+  const nextAttemptCount =
+    attemptCount + 1;
 
   const {
     error: processingError,
@@ -102,7 +165,7 @@ async function processNotification(
           .toISOString(),
 
       attempt_count:
-        attemptCount,
+        nextAttemptCount,
 
       last_error:
         null,
@@ -117,16 +180,34 @@ async function processNotification(
   }
 
   try {
+    const email =
+      renderNotificationEmail({
+        type:
+          notification.type,
+
+        title:
+          notification.title,
+
+        message:
+          notification.message,
+
+        metadata:
+          notification.metadata,
+      });
+
     const result =
       await sendEmail({
         to:
           delivery.destination,
 
         subject:
-          notification.title,
+          email.subject,
 
         text:
-          notification.message,
+          email.text,
+
+        html:
+          email.html,
       });
 
     const {

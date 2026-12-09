@@ -1,0 +1,37 @@
+
+> rentpilot@1.0.0 build
+> npm run build -w @rentpilot/shared && npm run build -w @rentpilot/api && npm run build -w @rentpilot/web
+
+
+> @rentpilot/shared@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> @rentpilot/api@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> @rentpilot/web@1.0.0 build
+> next build
+
+▲ Next.js 16.2.6 (Turbopack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.7s
+  Running TypeScript ...
+  Finished TypeScript in 3.2s ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/3) ...
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+✓ Generating static pages using 5 workers (3/3) in 450ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+└ ƒ /dashboard
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

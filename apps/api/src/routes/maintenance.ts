@@ -9,6 +9,10 @@ import { z } from "zod";
 import { supabase } from "../config/supabase.js";
 import { requireRole } from "../middleware/require-role.js";
 
+import {
+  notifyMaintenanceTenant,
+} from "../services/maintenance-notification.service.js";
+
 const router = Router();
 
 const writeAccess = requireRole(
@@ -499,6 +503,40 @@ router.post(
         );
       }
 
+            try {
+        await notifyMaintenanceTenant({
+                maintenanceId:
+                  data.id,
+
+                organisationId,
+
+                tenantId:
+                  data.tenant_id,
+
+                actorUserId:
+                  actorId,
+
+                title:
+                  data.title,
+
+                status:
+                  data.status,
+
+                event:
+                  "CREATED",
+              });
+      } catch (notificationError) {
+        console.error(
+          "Maintenance notification failed after successful mutation:",
+          {
+            maintenanceId:
+              data.id,
+            error:
+              notificationError,
+          },
+        );
+      }
+
       return res
         .status(201)
         .json({
@@ -780,6 +818,40 @@ router.patch(
           req,
           res,
           next,
+        );
+      }
+
+            try {
+        await notifyMaintenanceTenant({
+                maintenanceId:
+                  data.id,
+
+                organisationId,
+
+                tenantId:
+                  data.tenant_id,
+
+                actorUserId:
+                  req.user!.id,
+
+                title:
+                  data.title,
+
+                status:
+                  data.status,
+
+                event:
+                  "STATUS_UPDATED",
+              });
+      } catch (notificationError) {
+        console.error(
+          "Maintenance notification failed after successful mutation:",
+          {
+            maintenanceId:
+              data.id,
+            error:
+              notificationError,
+          },
         );
       }
 

@@ -8,6 +8,13 @@ import {
   runRentReminderCycle,
 } from "./services/rent-reminder.service.js";
 
+import {
+  runLeaseExpiryCycle,
+} from "./services/lease-expiry.service.js";
+import {
+  runNotificationDeliveryReconciliation,
+} from "./services/notification-delivery-reconciliation.service.js";
+
 const scanInterval =
   Math.max(
     Number(
@@ -36,17 +43,58 @@ async function scanRentReminders() {
     true;
 
   try {
-    const result =
-      await runRentReminderCycle();
+    const runCycleSafely =
+      async <T>(
+        label: string,
+        cycle: () => Promise<T>,
+      ) => {
+        try {
+          return {
+            ok: true as const,
+            result:
+              await cycle(),
+          };
+        } catch (error) {
+          console.error(
+            `${label} failed:`,
+            error,
+          );
+
+          return {
+            ok: false as const,
+            error:
+              error instanceof Error
+                ? error.message
+                : String(error),
+          };
+        }
+      };
+
+    const rentReminders =
+      await runCycleSafely(
+        "Rent reminder scan",
+        runRentReminderCycle,
+      );
+
+    const leaseExpiry =
+      await runCycleSafely(
+        "Lease expiry scan",
+        runLeaseExpiryCycle,
+      );
+
+    const notificationDeliveries =
+      await runCycleSafely(
+        "Notification delivery reconciliation",
+        runNotificationDeliveryReconciliation,
+      );
 
     console.log(
-      "Rent reminder scan complete.",
-      result,
-    );
-  } catch (error) {
-    console.error(
-      "Rent reminder scan failed:",
-      error,
+      "RENTpilot automation scan complete.",
+      {
+        rentReminders,
+        leaseExpiry,
+        notificationDeliveries,
+      },
     );
   } finally {
     reminderScanRunning =

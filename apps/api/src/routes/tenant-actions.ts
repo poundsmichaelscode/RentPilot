@@ -11,6 +11,10 @@ import {
   supabase,
 } from "../config/supabase.js";
 
+import {
+  notifyMaintenanceTenant,
+} from "../services/maintenance-notification.service.js";
+
 const router = Router();
 
 const maintenanceSchema =
@@ -367,6 +371,42 @@ router.post(
 
       if (error) {
         return next(error);
+      }
+
+            try {
+        await notifyMaintenanceTenant({
+                maintenanceId:
+                  data.id,
+
+                organisationId:
+                  home.tenant
+                    .organisation_id,
+
+                tenantId:
+                  home.tenant.id,
+
+                actorUserId:
+                  userId,
+
+                title:
+                  data.title,
+
+                status:
+                  data.status,
+
+                event:
+                  "CREATED",
+              });
+      } catch (notificationError) {
+        console.error(
+          "Tenant maintenance notification failed after successful mutation:",
+          {
+            maintenanceId:
+              data.id,
+            error:
+              notificationError,
+          },
+        );
       }
 
       return res

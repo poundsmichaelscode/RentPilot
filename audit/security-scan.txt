@@ -1,0 +1,2 @@
+.env:13:JWT_SECRET=replace-with-at-least-32-random-characters
+env.example:7:JWT_SECRET=replace-with-at-least-32-random-characters

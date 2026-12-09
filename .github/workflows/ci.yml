@@ -1,0 +1,61 @@
+name: RentPilot CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rentpilot-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, Test, Lint and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NODE_ENV: test
+      API_PORT: 4000
+      CLIENT_URL: http://localhost:3000
+      API_INTERNAL_URL: http://localhost:4000
+      SUPABASE_URL: https://example.supabase.co
+      SUPABASE_SECRET_KEY: ci-secret-key-placeholder-123456789
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-publishable-key
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      EMAIL_DELIVERY_MODE: console
+      EMAIL_FROM_NAME: RENTpilot
+      EMAIL_FROM_ADDRESS: no-reply@rentpilot.test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
